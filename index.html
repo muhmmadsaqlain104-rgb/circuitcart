@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CircuitCart — Electronics & Ready Projects</title>
+  <title>CircuitCart — Electronics Parts & Ready Projects</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f5f5f4; color: #1c1917; }
@@ -16,15 +16,12 @@
     button.active { background: #1c1917; color: #ffffff; border-color: #1c1917; font-weight: 600; }
     .btn-dark { background: #1c1917; color: #ffffff; border-color: #1c1917; font-weight: 600; }
     .btn-amber { background: #b45309; color: #ffffff; border-color: #b45309; font-weight: 600; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .hero { background: #1c1917; color: #ffffff; border-radius: 12px; padding: 16px; margin-top: 16px; }
     .hero h1 { margin: 0 0 6px; font-size: 20px; }
     .hero p { margin: 0; font-size: 13px; color: #d6d3d1; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
     .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 14px; }
-    .pic-box { height: 110px; border-radius: 10px; background: #fafaf9; border: 1px solid #e7e5e4; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; overflow: hidden; }
-    .pic-box img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
     .title { font-weight: 700; font-size: 15px; margin: 4px 0; }
     .muted { color: #78716c; font-size: 12px; }
     .price { font-weight: 700; font-size: 15px; }
@@ -52,7 +49,7 @@
 
   <main class="wrap">
     <div class="hero">
-      <h1>CircuitCart — Electronics Parts & Ready Projects</h1>
+      <h1>CircuitCart — Electronics parts + ready-to-use builds</h1>
       <p>Har ready project unhi components se juda hai jo store mein maujood hain—DIY kit lo ya ready-to-use build.</p>
     </div>
 
@@ -85,30 +82,19 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "circuitcart_simple_pics_v1";
-
-    function makeImg(label, bg, accent) {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">' +
-          '<rect width="240" height="120" rx="10" fill="' + bg + '"/>' +
-          '<rect x="65" y="24" width="110" height="72" rx="8" fill="#1c1917"/>' +
-          '<rect x="75" y="34" width="90" height="52" rx="4" fill="' + accent + '"/>' +
-          '<text x="120" y="65" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">' + label + '</text>' +
-        '</svg>';
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
+    const STORAGE_KEY = "circuitcart_base_v1";
 
     const PARTS = [
-      { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14, img: makeImg("ESP32", "#fef3c7", "#b45309") },
-      { id: "uno", name: "Arduino Uno R3 + USB", cat: "Microcontrollers", price: 1200, stock: 10, img: makeImg("UNO R3", "#e0f2fe", "#0369a1") },
-      { id: "hcsr04", name: "HC-SR04 Ultrasonic", cat: "Sensors", price: 300, stock: 24, img: makeImg("SR04", "#dcfce7", "#15803d") },
-      { id: "dht22", name: "DHT22 Temp & Humidity", cat: "Sensors", price: 650, stock: 12, img: makeImg("DHT22", "#dcfce7", "#166534") },
-      { id: "soil", name: "Soil Moisture Sensor", cat: "Sensors", price: 110, stock: 18, img: makeImg("SOIL", "#ecfccb", "#3f6212") },
-      { id: "oled", name: "0.96\" I2C OLED 128x64", cat: "Display & Relays", price: 380, stock: 15, img: makeImg("OLED", "#f3e8ff", "#6b21a8") },
-      { id: "relay1", name: "5V 1-Channel Relay", cat: "Display & Relays", price: 180, stock: 20, img: makeImg("RELAY 1CH", "#fee2e2", "#b91c1c") },
-      { id: "relay4", name: "5V 4-Channel Relay", cat: "Display & Relays", price: 490, stock: 8, img: makeImg("RELAY 4CH", "#fee2e2", "#991b1b") },
-      { id: "sg90", name: "SG90 Micro Servo 9g", cat: "Actuators", price: 500, stock: 16, img: makeImg("SERVO", "#ffedd5", "#c2410c") },
-      { id: "l298n", name: "L298N Motor Driver", cat: "Actuators", price: 380, stock: 11, img: makeImg("L298N", "#ffedd5", "#9a3412") }
+      { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14 },
+      { id: "uno", name: "Arduino Uno R3 + USB", cat: "Microcontrollers", price: 1200, stock: 10 },
+      { id: "hcsr04", name: "HC-SR04 Ultrasonic", cat: "Sensors", price: 300, stock: 24 },
+      { id: "dht22", name: "DHT22 Temp & Humidity", cat: "Sensors", price: 650, stock: 12 },
+      { id: "soil", name: "Soil Moisture Sensor", cat: "Sensors", price: 110, stock: 18 },
+      { id: "oled", name: "0.96\" I2C OLED 128x64", cat: "Display & Relays", price: 380, stock: 15 },
+      { id: "relay1", name: "5V 1-Channel Relay", cat: "Display & Relays", price: 180, stock: 20 },
+      { id: "relay4", name: "5V 4-Channel Relay", cat: "Display & Relays", price: 490, stock: 8 },
+      { id: "sg90", name: "SG90 Micro Servo 9g", cat: "Actuators", price: 500, stock: 16 },
+      { id: "l298n", name: "L298N Motor Driver", cat: "Actuators", price: 380, stock: 11 }
     ];
 
     const PROJECTS = [
@@ -118,7 +104,6 @@
       { id: "p4", name: "4-Channel Wi-Fi Switchboard", fee: 1200, bom: [["esp32", 1], ["relay4", 1], ["dht22", 1], ["oled", 1]] }
     ];
 
-    let activeTab = "parts";
     let state = loadState();
 
     function loadState() {
@@ -150,7 +135,6 @@
     }
 
     function setTab(tab) {
-      activeTab = tab;
       document.querySelectorAll(".tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
@@ -196,7 +180,6 @@
     function render() {
       document.getElementById("partsGrid").innerHTML = PARTS.map((p) =>
         '<div class="card">' +
-          '<div class="pic-box"><img src="' + p.img + '" alt="' + p.name + '" /></div>' +
           '<div class="muted">' + p.cat + ' · ' + p.stock + ' in stock</div>' +
           '<div class="title">' + p.name + '</div>' +
           '<div class="row-between" style="margin-top:8px;">' +
@@ -231,4 +214,52 @@
         : "Cart khali hai. Upar se part ya ready project add karo.";
 
       document.getElementById("orderCount").textContent = String(state.orders.length);
-      document
+      document.getElementById("ordersList").innerHTML = state.orders.length
+        ? state.orders.map((o) =>
+            '<div class="order-item row-between">' +
+              '<div>' +
+                '<div><b>' + o.code + '</b> · ' + o.name + ' (' + o.phone + ')</div>' +
+                '<div class="muted">' + o.address + '</div>' +
+                '<div class="muted">' + o.items.map((x) => x.qty + "x " + x.name).join(", ") + '</div>' +
+              '</div>' +
+              '<b>Rs. ' + o.total + '</b>' +
+            '</div>'
+          ).join("")
+        : "Abhi koi order place nahi hua.";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const msg = document.getElementById("statusMsg");
+      if (!state.cart.length) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Pehle kam az kam ek item cart mein add karo.";
+        return;
+      }
+
+      const totalAmt = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      state.orders.unshift({
+        code: "CC-" + (101 + state.orders.length),
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        items: state.cart.map((i) => ({ ...i })),
+        total: totalAmt
+      });
+
+      state.cart = [];
+      saveState();
+      e.target.reset();
+      msg.style.color = "#15803d";
+      msg.textContent = "Order place ho gaya hai!";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
