@@ -929,5 +929,59 @@
 
     renderAll();
   </script>
+renderAll();
+  </script>
+
+  <script>
+    function saveOrderToDashboard(customerName, phoneNumber, itemsList, totalAmount) {
+      let orders = JSON.parse(localStorage.getItem("circuitcart_orders")) || [];
+      orders.unshift({
+        id: "#CC-" + Math.floor(1000 + Math.random() * 9000),
+        customer: customerName || "Website Customer",
+        phone: phoneNumber || "N/A",
+        items: itemsList || "CircuitCart Order Items",
+        total: totalAmount || 0,
+        date: new Date().toLocaleString(),
+        status: "Pending"
+      });
+      localStorage.setItem("circuitcart_orders", JSON.stringify(orders));
+    }
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("button, a, input[type='submit']");
+      if (!btn) return;
+
+      const btnText = (btn.innerText || btn.value || "").toLowerCase();
+      if (
+        btnText.includes("place order") ||
+        btnText.includes("confirm order") ||
+        btnText.includes("complete order") ||
+        btnText.includes("submit order")
+      ) {
+        const inputs = document.querySelectorAll("input");
+        let custName = "Online Customer";
+        let custPhone = "Not Provided";
+
+        inputs.forEach((inp) => {
+          const placeholder = (inp.placeholder + " " + inp.name + " " + inp.id).toLowerCase();
+          if (inp.value.trim()) {
+            if (placeholder.includes("name")) custName = inp.value.trim();
+            if (placeholder.includes("phone") || placeholder.includes("mobile") || placeholder.includes("contact") || inp.type === "tel") {
+              custPhone = inp.value.trim();
+            }
+          }
+        });
+
+        const bodyText = document.body.innerText;
+        const totalMatch = bodyText.match(/(?:total|grand total|payable)[^\d]*([\d,]+)/i);
+        const totalAmt = totalMatch ? parseInt(totalMatch[1].replace(/,/g, "")) : 1500;
+
+        saveOrderToDashboard(custName, custPhone, "Cart Components (from Store)", totalAmt);
+      }
+    });
+  </script>
+
+</body>
+</html>
 </body>
 </html>
