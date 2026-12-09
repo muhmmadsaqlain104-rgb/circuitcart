@@ -3,206 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Satkartar Electronics — Parts & Ready Projects</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <title>Satkartar Electronics</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f5f5f4; color: #1c1917; }
+    header { background: #ffffff; border-bottom: 1px solid #e7e5e4; padding: 12px 16px; position: sticky; top: 0; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { font-size: 18px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 10px; padding: 14px; }
+    .title { font-weight: 700; font-size: 15px; margin: 4px 0; }
+    .muted { color: #78716c; font-size: 12px; }
+    .price { font-weight: 700; margin-top: 8px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+    .btn-dark { background: #1c1917; color: #ffffff; margin-top: 10px; width: 100%; }
+    .btn-amber { background: #b45309; color: #ffffff; font-weight: 600; }
+    .section-box { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 10px; padding: 16px; margin-top: 20px; }
+    input { width: 100%; padding: 9px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .order-item { border-bottom: 1px solid #f5f5f4; padding: 10px 0; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  </style>
 </head>
-<body class="bg-stone-100 text-stone-900 min-h-screen">
-  <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <span class="font-bold text-base">Satkartar Electronics</span>
-      <nav class="flex gap-1 text-sm">
-        <button type="button" data-tab="parts" class="tab-btn px-3 py-1.5 rounded-lg font-medium">Parts</button>
-        <button type="button" data-tab="projects" class="tab-btn px-3 py-1.5 rounded-lg font-medium">Ready Projects</button>
-        <button type="button" data-tab="orders" class="tab-btn px-3 py-1.5 rounded-lg font-medium">Orders (<span id="orderCount">0</span>)</button>
-        <button type="button" data-tab="admin" class="tab-btn px-3 py-1.5 rounded-lg font-medium">Admin</button>
-      </nav>
-      <button id="cartToggle" type="button" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white text-sm font-medium">
-        Cart (<span id="cartCount">0</span>)
-      </button>
+<body>
+  <header>
+    <div class="wrap top-bar">
+      <div class="brand">Satkartar Electronics</div>
+      <div>
+        <button type="button" class="btn-amber" onclick="scrollToSection('ordersSection')">
+          Orders (<span id="orderCount">0</span>)
+        </button>
+        <button type="button" class="btn-amber" onclick="scrollToSection('checkoutSection')">
+          Cart (<span id="cartCount">0</span>) · Rs. <span id="cartTotal">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-6 space-y-5">
-    <section class="rounded-2xl bg-stone-900 text-white p-6 space-y-2">
-      <h1 class="text-2xl font-bold">Electronics parts + ready-to-use builds</h1>
-      <p class="text-sm text-stone-300">Har ready project unhi components se juda hai jo store mein maujood hain—DIY kit lo ya assembled build.</p>
+  <main class="wrap">
+    <h2 style="margin:18px 0 6px;">Electronics Products</h2>
+    <div id="productsGrid" class="grid"></div>
+
+    <section id="checkoutSection" class="section-box">
+      <h2 style="margin:0 0 10px;">Place Order</h2>
+      <div id="cartSummary" class="muted" style="margin-bottom:12px;">Cart khali hai. Upar se product add karo.</div>
+      <form id="orderForm">
+        <input id="custName" type="text" required placeholder="Apna naam likho" />
+        <input id="custPhone" type="text" required placeholder="Phone number (03xx-xxxxxxx)" />
+        <input id="custAddress" type="text" required placeholder="City aur address likho" />
+        <button type="submit" class="btn-amber" style="width:100%;padding:10px;">Order Place Karo</button>
+      </form>
+      <p id="statusMsg" style="font-size:13px;color:#15803d;margin-top:8px;"></p>
     </section>
 
-    <section id="tab-parts" class="space-y-4">
-      <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex flex-wrap gap-2 items-center">
-        <input id="searchBox" type="text" placeholder="Search ESP32, Uno, DHT22..." class="flex-1 min-w-48 px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-        <select id="catFilter" class="px-3 py-1.5 rounded-lg border border-stone-200 text-sm bg-white">
-          <option value="All">All categories</option>
-          <option value="Microcontrollers">Microcontrollers</option>
-          <option value="Sensors">Sensors</option>
-          <option value="Actuators">Actuators</option>
-          <option value="Display & Relays">Display & Relays</option>
-        </select>
-        <label class="text-sm flex items-center gap-1.5 px-2">
-          <input id="stockFilter" type="checkbox" /> In stock
-        </label>
-      </div>
-      <div id="partsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-    </section>
-
-    <section id="tab-projects" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></section>
-
-    <section id="tab-orders" class="hidden space-y-3"></section>
-
-    <section id="tab-admin" class="hidden space-y-4">
-      <div id="adminLoginBox" class="bg-white p-5 rounded-xl border border-stone-200 max-w-sm space-y-3">
-        <h2 class="font-semibold">Admin Dashboard Login</h2>
-        <p class="text-xs text-stone-500">Orders aur stock dekhne ke liye Admin PIN enter karo (PIN: <strong>1234</strong>).</p>
-        <form id="adminLoginForm" class="space-y-2">
-          <input id="adminPinInput" type="password" required placeholder="Enter PIN (1234)" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-          <p id="adminLoginErr" class="text-xs text-red-700 hidden">Galat PIN hai.</p>
-          <button type="submit" class="w-full py-2 rounded-lg bg-stone-900 text-white text-sm font-medium">Login</button>
-        </form>
-      </div>
-
-      <div id="adminPanel" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap gap-6 text-sm">
-            <div>
-              <p class="text-xs text-stone-500">Total Orders</p>
-              <p id="adminTotalOrders" class="text-lg font-bold">0</p>
-            </div>
-            <div>
-              <p class="text-xs text-stone-500">Total Order Value</p>
-              <p id="adminTotalSales" class="text-lg font-bold">Rs. 0</p>
-            </div>
-          </div>
-          <button id="adminLogoutBtn" type="button" class="px-3 py-1.5 rounded-lg border border-stone-200 text-xs font-medium">Logout</button>
-        </div>
-
-        <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-2.5">
-          <h2 class="font-semibold">Customer Orders</h2>
-          <div id="adminOrdersList" class="divide-y divide-stone-100 text-sm"></div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <form id="addPartForm" class="bg-white p-4 rounded-xl border border-stone-200 space-y-2.5 h-fit">
-            <h2 class="font-semibold">Add Component</h2>
-            <input id="newName" required placeholder="Part name" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-            <select id="newCat" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm bg-white">
-              <option value="Microcontrollers">Microcontrollers</option>
-              <option value="Sensors">Sensors</option>
-              <option value="Actuators">Actuators</option>
-              <option value="Display & Relays">Display & Relays</option>
-            </select>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="newPrice" type="number" min="10" required placeholder="Price (Rs.)" class="px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-              <input id="newStock" type="number" min="0" required placeholder="Stock" class="px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-            </div>
-            <button type="submit" class="w-full py-2 rounded-lg bg-stone-900 text-white text-sm font-medium">Add Part</button>
-          </form>
-
-          <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-2">
-            <h2 class="font-semibold">Live Stock</h2>
-            <div id="adminStock" class="divide-y divide-stone-100 text-sm"></div>
-          </div>
-        </div>
-      </div>
+    <section id="ordersSection" class="section-box">
+      <h2 style="margin:0 0 10px;">Placed Orders</h2>
+      <div id="ordersList" class="muted">Abhi koi order place nahi hua.</div>
     </section>
   </main>
 
-  <aside id="cartBox" class="hidden fixed inset-0 z-30 bg-black/40 flex justify-end">
-    <div class="bg-white w-full max-w-sm h-full p-4 flex flex-col justify-between gap-3">
-      <div class="flex items-center justify-between border-b border-stone-200 pb-2">
-        <h2 class="font-semibold">Cart</h2>
-        <button id="cartClose" type="button" class="text-sm text-stone-500">Close</button>
-      </div>
-      <div id="cartItems" class="flex-1 overflow-y-auto space-y-2 text-sm"></div>
-      <form id="orderForm" class="border-t border-stone-200 pt-3 space-y-2">
-        <div class="flex justify-between font-bold text-sm">
-          <span>Total</span>
-          <span id="cartTotal">Rs. 0</span>
-        </div>
-        <input id="buyerName" required placeholder="Full name" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-        <input id="buyerCity" required placeholder="City" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-        <input id="buyerPhone" required placeholder="Phone (03xx-xxxxxxx)" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
-        <p id="formMsg" class="text-xs text-red-700 hidden"></p>
-        <button type="submit" class="w-full py-2 rounded-lg bg-amber-700 text-white text-sm font-semibold">Place COD Order</button>
-      </form>
-    </div>
-  </aside>
-
   <script>
-    const KEY = "satkartar_store_v2";
-    const ADMIN_PIN = "1234";
-    const INIT_PARTS = [
-      { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14 },
-      { id: "uno", name: "Arduino Uno R3 + USB", cat: "Microcontrollers", price: 1200, stock: 10 },
-      { id: "hcsr04", name: "HC-SR04 Ultrasonic", cat: "Sensors", price: 300, stock: 24 },
-      { id: "dht22", name: "DHT22 Temp & Humidity", cat: "Sensors", price: 650, stock: 12 },
-      { id: "soil", name: "Soil Moisture Sensor", cat: "Sensors", price: 110, stock: 18 },
-      { id: "oled", name: '0.96" I2C OLED 128x64', cat: "Display & Relays", price: 380, stock: 15 },
-      { id: "relay1", name: "5V 1-Channel Relay", cat: "Display & Relays", price: 180, stock: 20 },
-      { id: "relay4", name: "5V 4-Channel Relay", cat: "Display & Relays", price: 490, stock: 8 },
-      { id: "sg90", name: "SG90 Micro Servo 9g", cat: "Actuators", price: 500, stock: 16 },
-      { id: "l298n", name: "L298N Motor Driver", cat: "Actuators", price: 380, stock: 11 }
-    ];
-    const PROJECTS = [
-      { id: "p1", name: "OLED Climate & Relay Controller", fee: 900, bom: [["esp32", 1], ["dht22", 1], ["oled", 1], ["relay1", 1]] },
-      { id: "p2", name: "Auto Soil Moisture Switcher", fee: 800, bom: [["uno", 1], ["soil", 1], ["relay1", 1], ["oled", 1]] },
-      { id: "p3", name: "Ultrasonic Smart Gate", fee: 1100, bom: [["uno", 1], ["hcsr04", 1], ["sg90", 1], ["oled", 1]] },
-      { id: "p4", name: "4-Channel Wi-Fi Switchboard", fee: 1200, bom: [["esp32", 1], ["relay4", 1], ["dht22", 1], ["oled", 1]] }
+    const STORAGE_KEY = "satkartar_simple_v1";
+
+    const PRODUCTS = [
+      { id: 1, name: "WROOM ESP32 DevKit", cat: "Microcontroller", price: 1075 },
+      { id: 2, name: "Arduino Uno R3 + Cable", cat: "Microcontroller", price: 1200 },
+      { id: 3, name: "HC-SR04 Ultrasonic Sensor", cat: "Sensor", price: 300 },
+      { id: 4, name: "DHT22 Temp & Humidity", cat: "Sensor", price: 650 },
+      { id: 5, name: "0.96\" I2C OLED Display", cat: "Display", price: 380 },
+      { id: 6, name: "5V 1-Channel Relay Module", cat: "Relay", price: 180 }
     ];
 
-    function load() {
+    let state = loadState();
+
+    function loadState() {
       try {
-        const s = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (s && Array.isArray(s.parts) && Array.isArray(s.cart) && Array.isArray(s.orders)) return s;
-      } catch (_e) {}
-      return { parts: INIT_PARTS.map((p) => ({ ...p })), cart: [], orders: [] };
-    }
-    function save() {
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) {}
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (data && Array.isArray(data.cart) && Array.isArray(data.orders)) {
+          return data;
+        }
+      } catch (e) {}
+      return { cart: [], orders: [] };
     }
 
-    const state = load();
-    let tab = "parts";
-    let isAdmin = false;
-    const rs = (n) => "Rs. " + Number(n || 0).toLocaleString("en-PK");
-    const partById = (id) => state.parts.find((p) => p.id === id);
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
 
-    function addCart(key, name, price, qty = 1, partId = null) {
-      const found = state.cart.find((c) => c.key === key);
-      if (found) found.qty += qty;
-      else state.cart.push({ key, name, price, qty, partId });
-      save();
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+      const existing = state.cart.find((item) => item.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      saveState();
       render();
     }
 
-    function bomInfo(proj) {
-      let partsCost = 0;
-      const missing = [];
-      const labels = proj.bom.map(([id, qty]) => {
-        const p = partById(id);
-        partsCost += (p ? p.price : 0) * qty;
-        if (!p || p.stock < qty) missing.push(p ? p.name : id);
-        return qty + "x " + (p ? p.name : id);
-      });
-      return { partsCost, readyCost: partsCost + proj.fee, ok: missing.length === 0, missing, labels };
+    function render() {
+      document.getElementById("productsGrid").innerHTML = PRODUCTS.map((p) =>
+        '<div class="card">' +
+          '<div class="muted">' + p.cat + '</div>' +
+          '<div class="title">' + p.name + '</div>' +
+          '<div class="price">Rs. ' + p.price + '</div>' +
+          '<button type="button" class="btn-dark" onclick="addToCart(' + p.id + ')">Add to Cart</button>' +
+        '</div>'
+      ).join("");
+
+      const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalAmt = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = String(totalQty);
+      document.getElementById("cartTotal").textContent = String(totalAmt);
+
+      document.getElementById("cartSummary").innerHTML = state.cart.length
+        ? state.cart.map((i) => i.qty + "x " + i.name + " (Rs. " + (i.price * i.qty) + ")").join(" · ") +
+          " — <b>Total: Rs. " + totalAmt + "</b>"
+        : "Cart khali hai. Upar se product add karo.";
+
+      document.getElementById("orderCount").textContent = String(state.orders.length);
+      document.getElementById("ordersList").innerHTML = state.orders.length
+        ? state.orders.map((o) =>
+            '<div class="order-item row-between">' +
+              '<div>' +
+                '<div><b>' + o.code + '</b> · ' + o.name + ' (' + o.phone + ')</div>' +
+                '<div class="muted">' + o.address + '</div>' +
+                '<div class="muted">' + o.items.map((x) => x.qty + "x " + x.name).join(", ") + '</div>' +
+              '</div>' +
+              '<b>Rs. ' + o.total + '</b>' +
+            '</div>'
+          ).join("")
+        : "Abhi koi order place nahi hua.";
     }
 
-    function renderAdmin() {
-      document.getElementById("adminLoginBox").classList.toggle("hidden", isAdmin);
-      document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
-      if (!isAdmin) return;
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const msg = document.getElementById("statusMsg");
+      if (!state.cart.length) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Pehle kam az kam ek product cart mein add karo.";
+        return;
+      }
 
-      document.getElementById("adminTotalOrders").textContent = String(state.orders.length);
-      const totalSales = state.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
-      document.getElementById("adminTotalSales").textContent = rs(totalSales);
+      const totalAmt = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      state.orders.unshift({
+        code: "ORD-" + (101 + state.orders.length),
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        items: state.cart.map((i) => ({ ...i })),
+        total: totalAmt
+      });
 
-      document.getElementById("adminOrdersList").innerHTML = state.orders.length
-        ? state.orders.map((o, idx) => `
-            <div class="py-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="space-y-0.5">
-                <p class="font-bold">${o.code} · <span class="text-amber-800">${o.status}</span></p>
-                <p class="text-xs text-stone-700">Customer: <strong>${o.name}</strong> (${o.city}) · Phone: ${o.phone || "N/A"}</p>
-                <p class="text-xs text-stone-500">${o.items.map((i) => i.qty + "x " + i.name).join(", ")}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold">${rs(o.total)}</span>
-                <button type="button" data-toggle-order="${idx}" class="px-2.5 py-1 rounded border border-stone-200 text-xs">
+      state.cart = [];
+      saveState();
+      e.target.reset();
+      msg.style.color = "#15803d";
+      msg.textContent = "Order place ho gaya hai!";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
