@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CircuitCart — Electronics & Ready Projects</title>
+  <title>Satkartar Electronics — Parts & Ready Projects</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
 <body class="bg-stone-100 text-stone-900 min-h-screen">
   <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-      <span class="font-bold text-base">CircuitCart</span>
+      <span class="font-bold text-base">Satkartar Electronics</span>
       <nav class="flex gap-1 text-sm">
         <button type="button" data-tab="parts" class="tab-btn px-3 py-1.5 rounded-lg font-medium">Parts</button>
         <button type="button" data-tab="projects" class="tab-btn px-3 py-1.5 rounded-lg font-medium">Ready Projects</button>
@@ -51,12 +51,12 @@
 
     <section id="tab-admin" class="hidden space-y-4">
       <div id="adminLoginBox" class="bg-white p-5 rounded-xl border border-stone-200 max-w-sm space-y-3">
-        <h2 class="font-semibold">Admin Login</h2>
-        <p class="text-xs text-stone-500">Orders aur stock manage karne ke liye admin PIN enter karo (default: 1234).</p>
+        <h2 class="font-semibold">Admin Dashboard Login</h2>
+        <p class="text-xs text-stone-500">Orders aur stock dekhne ke liye Admin PIN enter karo (PIN: <strong>1234</strong>).</p>
         <form id="adminLoginForm" class="space-y-2">
-          <input id="adminPinInput" type="password" required placeholder="Enter Admin PIN" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
+          <input id="adminPinInput" type="password" required placeholder="Enter PIN (1234)" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-sm" />
           <p id="adminLoginErr" class="text-xs text-red-700 hidden">Galat PIN hai.</p>
-          <button type="submit" class="w-full py-2 rounded-lg bg-stone-900 text-white text-sm font-medium">Login to Admin</button>
+          <button type="submit" class="w-full py-2 rounded-lg bg-stone-900 text-white text-sm font-medium">Login</button>
         </form>
       </div>
 
@@ -76,7 +76,7 @@
         </div>
 
         <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-2.5">
-          <h2 class="font-semibold">Received Orders</h2>
+          <h2 class="font-semibold">Customer Orders</h2>
           <div id="adminOrdersList" class="divide-y divide-stone-100 text-sm"></div>
         </div>
 
@@ -98,7 +98,7 @@
           </form>
 
           <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-2">
-            <h2 class="font-semibold">Live Stock (0 karke Ready Projects dekho)</h2>
+            <h2 class="font-semibold">Live Stock</h2>
             <div id="adminStock" class="divide-y divide-stone-100 text-sm"></div>
           </div>
         </div>
@@ -128,7 +128,7 @@
   </aside>
 
   <script>
-    const KEY = "circuitcart_single_v1";
+    const KEY = "satkartar_store_v2";
     const ADMIN_PIN = "1234";
     const INIT_PARTS = [
       { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14 },
@@ -206,233 +206,3 @@
               <div class="flex items-center gap-2">
                 <span class="font-bold">${rs(o.total)}</span>
                 <button type="button" data-toggle-order="${idx}" class="px-2.5 py-1 rounded border border-stone-200 text-xs">
-                  ${o.status === "Confirmed" ? "Mark Delivered" : "Mark Confirmed"}
-                </button>
-              </div>
-            </div>
-          `).join("")
-        : `<p class="text-stone-500 py-4">Abhi koi order receive nahi hua.</p>`;
-    }
-
-    function render() {
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.className = b.dataset.tab === tab
-          ? "tab-btn px-3 py-1.5 rounded-lg font-medium bg-stone-900 text-white"
-          : "tab-btn px-3 py-1.5 rounded-lg font-medium text-stone-600 hover:bg-stone-100";
-      });
-      ["parts", "projects", "orders", "admin"].forEach((t) => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-      });
-
-      const q = document.getElementById("searchBox").value.trim().toLowerCase();
-      const cat = document.getElementById("catFilter").value;
-      const onlyStock = document.getElementById("stockFilter").checked;
-      const parts = state.parts.filter((p) =>
-        (cat === "All" || p.cat === cat) &&
-        (!onlyStock || p.stock > 0) &&
-        (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))
-      );
-
-      document.getElementById("partsGrid").innerHTML = parts.map((p) => `
-        <div class="bg-white p-4 rounded-xl border border-stone-200 flex flex-col justify-between gap-3">
-          <div>
-            <p class="text-xs text-stone-500">${p.cat} · ${p.stock > 0 ? p.stock + " in stock" : "Out of stock"}</p>
-            <h3 class="font-semibold mt-0.5">${p.name}</h3>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="font-bold">${rs(p.price)}</span>
-            <button type="button" data-buy-part="${p.id}" ${p.stock < 1 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-xs font-semibold ${
-              p.stock < 1 ? "bg-stone-100 text-stone-400" : "bg-stone-900 text-white"
-            }">${p.stock < 1 ? "Unavailable" : "Add"}</button>
-          </div>
-        </div>
-      `).join("");
-
-      document.getElementById("tab-projects").innerHTML = PROJECTS.map((proj) => {
-        const info = bomInfo(proj);
-        return `
-          <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-bold">${proj.name}</h3>
-              <span class="text-xs px-2 py-0.5 rounded-full ${info.ok ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}">
-                ${info.ok ? "Parts ready" : "Missing: " + info.missing[0]}
-              </span>
-            </div>
-            <p class="text-xs text-stone-600">${info.labels.join(" · ")}</p>
-            <div class="flex flex-wrap gap-2 text-xs">
-              <button type="button" data-buy-kit="${proj.id}" ${info.ok ? "" : "disabled"} class="px-3 py-1.5 rounded-lg font-semibold ${
-                info.ok ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-400"
-              }">DIY Kit · ${rs(info.partsCost)}</button>
-              <button type="button" data-buy-ready="${proj.id}" class="px-3 py-1.5 rounded-lg bg-amber-700 text-white font-semibold">
-                Ready-to-Use · ${rs(info.readyCost)}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("orderCount").textContent = String(state.orders.length);
-      document.getElementById("tab-orders").innerHTML = state.orders.length
-        ? state.orders.map((o) => `
-            <div class="bg-white p-4 rounded-xl border border-stone-200 flex justify-between items-center text-sm">
-              <div>
-                <p class="font-bold">${o.code} · ${o.status}</p>
-                <p class="text-xs text-stone-500">${o.name} (${o.city}) · ${o.items.map((i) => i.qty + "x " + i.name).join(", ")}</p>
-              </div>
-              <span class="font-bold">${rs(o.total)}</span>
-            </div>
-          `).join("")
-        : `<div class="bg-white p-6 rounded-xl border border-stone-200 text-sm text-stone-500">Abhi koi order nahi hai.</div>`;
-
-      document.getElementById("adminStock").innerHTML = state.parts.map((p) => `
-        <div class="py-2 flex items-center justify-between gap-2">
-          <span class="truncate">${p.name}</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-stk="${p.id}" data-d="-1" class="w-6 h-6 rounded border border-stone-200">-</button>
-            <span class="w-6 text-center font-semibold">${p.stock}</span>
-            <button type="button" data-stk="${p.id}" data-d="1" class="w-6 h-6 rounded border border-stone-200">+</button>
-          </div>
-        </div>
-      `).join("");
-
-      renderAdmin();
-
-      document.getElementById("cartCount").textContent = String(state.cart.reduce((s, i) => s + i.qty, 0));
-      document.getElementById("cartTotal").textContent = rs(state.cart.reduce((s, i) => s + i.price * i.qty, 0));
-      document.getElementById("cartItems").innerHTML = state.cart.length
-        ? state.cart.map((c) => `
-            <div class="p-2.5 rounded-lg border border-stone-200 flex justify-between items-center gap-2">
-              <div><p class="font-medium">${c.name}</p><p class="text-xs text-stone-500">${rs(c.price)}</p></div>
-              <div class="flex items-center gap-1">
-                <button type="button" data-ckey="${c.key}" data-cd="-1" class="w-6 h-6 rounded border border-stone-200">-</button>
-                <span class="w-5 text-center">${c.qty}</span>
-                <button type="button" data-ckey="${c.key}" data-cd="1" class="w-6 h-6 rounded border border-stone-200">+</button>
-              </div>
-            </div>
-          `).join("")
-        : `<p class="text-stone-500 text-center py-8">Cart khali hai.</p>`;
-    }
-
-    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const pin = document.getElementById("adminPinInput").value.trim();
-      const err = document.getElementById("adminLoginErr");
-      if (pin === ADMIN_PIN) {
-        isAdmin = true;
-        err.classList.add("hidden");
-        e.target.reset();
-        render();
-      } else {
-        err.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
-      isAdmin = false;
-      render();
-    });
-
-    document.getElementById("searchBox").addEventListener("input", render);
-    document.getElementById("catFilter").addEventListener("change", render);
-    document.getElementById("stockFilter").addEventListener("change", render);
-    document.getElementById("cartToggle").addEventListener("click", () => document.getElementById("cartBox").classList.remove("hidden"));
-    document.getElementById("cartClose").addEventListener("click", () => document.getElementById("cartBox").classList.add("hidden"));
-
-    document.getElementById("addPartForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      state.parts.unshift({
-        id: "p" + Date.now(),
-        name: document.getElementById("newName").value.trim(),
-        cat: document.getElementById("newCat").value,
-        price: Number(document.getElementById("newPrice").value),
-        stock: Number(document.getElementById("newStock").value)
-      });
-      save();
-      e.target.reset();
-      render();
-    });
-
-    document.getElementById("orderForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const msg = document.getElementById("formMsg");
-      if (!state.cart.length) {
-        msg.textContent = "Pehle cart mein item daalo.";
-        msg.classList.remove("hidden");
-        return;
-      }
-      msg.classList.add("hidden");
-      state.cart.forEach((c) => {
-        if (c.partId) {
-          const p = partById(c.partId);
-          if (p) p.stock = Math.max(0, p.stock - c.qty);
-        }
-      });
-      state.orders.unshift({
-        code: "CC-" + (1001 + state.orders.length),
-        status: "Confirmed",
-        name: document.getElementById("buyerName").value.trim(),
-        city: document.getElementById("buyerCity").value.trim(),
-        phone: document.getElementById("buyerPhone").value.trim(),
-        items: state.cart.map((c) => ({ ...c })),
-        total: state.cart.reduce((s, i) => s + i.price * i.qty, 0)
-      });
-      state.cart = [];
-      save();
-      e.target.reset();
-      document.getElementById("cartBox").classList.add("hidden");
-      tab = "orders";
-      render();
-    });
-
-    document.body.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      if (b.dataset.tab) { tab = b.dataset.tab; render(); return; }
-      if (b.dataset.toggleOrder !== undefined) {
-        const idx = Number(b.dataset.toggleOrder);
-        const ord = state.orders[idx];
-        if (ord) {
-          ord.status = ord.status === "Confirmed" ? "Delivered" : "Confirmed";
-          save();
-          render();
-        }
-        return;
-      }
-      if (b.dataset.buyPart) {
-        const p = partById(b.dataset.buyPart);
-        if (p && p.stock > 0) addCart("part:" + p.id, p.name, p.price, 1, p.id);
-        return;
-      }
-      if (b.dataset.buyKit) {
-        const proj = PROJECTS.find((x) => x.id === b.dataset.buyKit);
-        if (!proj || !bomInfo(proj).ok) return;
-        proj.bom.forEach(([id, qty]) => {
-          const p = partById(id);
-          if (p) addCart("part:" + p.id, p.name, p.price, qty, p.id);
-        });
-        return;
-      }
-      if (b.dataset.buyReady) {
-        const proj = PROJECTS.find((x) => x.id === b.dataset.buyReady);
-        if (proj) addCart("ready:" + proj.id, proj.name + " (Ready)", bomInfo(proj).readyCost, 1, null);
-        return;
-      }
-      if (b.dataset.stk) {
-        const p = partById(b.dataset.stk);
-        if (p) { p.stock = Math.max(0, p.stock + Number(b.dataset.d)); save(); render(); }
-        return;
-      }
-      if (b.dataset.ckey) {
-        const c = state.cart.find((x) => x.key === b.dataset.ckey);
-        if (!c) return;
-        c.qty += Number(b.dataset.cd);
-        if (c.qty <= 0) state.cart = state.cart.filter((x) => x.key !== b.dataset.ckey);
-        save();
-        render();
-      }
-    });
-
-    render();
-  </script>
-</body>
-</html>
