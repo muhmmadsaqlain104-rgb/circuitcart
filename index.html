@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f5f5f4; color: #1c1917; }
-    header { background: #ffffff; border-bottom: 1px solid #e7e5e4; padding: 12px 16px; position: sticky; top: 0; z-index: 10; }
+    header { background: #ffffff; border-bottom: 1px solid #e7e5e4; padding: 12px 16px; position: sticky; top: 0; z-index: 20; }
     .wrap { max-width: 980px; margin: 0 auto; }
     .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .brand { font-size: 18px; font-weight: 700; }
@@ -22,14 +22,18 @@
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
     .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 14px; }
+    .pic-box { height: 115px; border-radius: 10px; background: #fafaf9; border: 1px solid #e7e5e4; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; overflow: hidden; }
+    .pic-box img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
     .title { font-weight: 700; font-size: 15px; margin: 4px 0; }
     .muted { color: #78716c; font-size: 12px; }
     .price { font-weight: 700; font-size: 15px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .section-box { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 16px; margin-top: 18px; }
+    .section-box { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 16px; margin-top: 16px; }
     input { width: 100%; padding: 9px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
     .order-item { border-bottom: 1px solid #f5f5f4; padding: 10px 0; }
+    .cart-item { border-bottom: 1px solid #f5f5f4; padding: 8px 0; }
     .hidden { display: none; }
+    .cart-drawer { position: fixed; top: 0; right: 0; width: 100%; max-width: 380px; height: 100vh; background: #ffffff; border-left: 1px solid #d6d3d1; padding: 16px; z-index: 40; overflow-y: auto; box-shadow: -6px 0 20px rgba(0,0,0,0.14); }
   </style>
 </head>
 <body>
@@ -40,18 +44,20 @@
         <button type="button" data-tab="parts" class="tab-btn active">Parts</button>
         <button type="button" data-tab="projects" class="tab-btn">Ready Projects</button>
         <button type="button" data-tab="orders" class="tab-btn">Orders (<span id="orderCount">0</span>)</button>
-        <button type="button" class="btn-amber" onclick="scrollToCheckout()">
+        <button type="button" class="btn-amber" onclick="openCart()">
           Cart (<span id="cartCount">0</span>) · Rs. <span id="cartTotal">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" style="padding-bottom:36px;">
     <div class="hero">
       <h1>CircuitCart — Electronics parts + ready-to-use builds</h1>
       <p>Har ready project unhi components se juda hai jo store mein maujood hain—DIY kit lo ya ready-to-use build.</p>
     </div>
+
+    <div id="topBanner" class="hidden" style="margin-top:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 14px;border-radius:10px;font-size:13px;"></div>
 
     <section id="tab-parts">
       <div id="partsGrid" class="grid-3"></div>
@@ -67,34 +73,54 @@
         <div id="ordersList" class="muted">Abhi koi order place nahi hua.</div>
       </div>
     </section>
-
-    <section id="checkoutSection" class="section-box">
-      <h2 style="margin:0 0 10px;">Place Order</h2>
-      <div id="cartSummary" class="muted" style="margin-bottom:12px;">Cart khali hai. Upar se part ya ready project add karo.</div>
-      <form id="orderForm">
-        <input id="custName" type="text" required placeholder="Full name" />
-        <input id="custPhone" type="text" required placeholder="Phone (03xx-xxxxxxx)" />
-        <input id="custAddress" type="text" required placeholder="City aur address" />
-        <button type="submit" class="btn-amber" style="width:100%;padding:10px;">Place COD Order</button>
-      </form>
-      <p id="statusMsg" style="font-size:13px;color:#15803d;margin-top:8px;"></p>
-    </section>
   </main>
 
+  <aside id="cartDrawer" class="cart-drawer hidden">
+    <div class="row-between" style="border-bottom:1px solid #e7e5e4;padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:16px;">Your Cart & Checkout</strong>
+      <button type="button" onclick="closeCart()">Close</button>
+    </div>
+
+    <div id="cartItemsList" style="margin-bottom:14px;"></div>
+
+    <form id="orderForm" style="border-top:1px solid #e7e5e4;padding-top:12px;">
+      <div class="row-between" style="margin-bottom:10px;font-weight:700;">
+        <span>Total Amount</span>
+        <span id="drawerTotal">Rs. 0</span>
+      </div>
+      <input id="custName" type="text" required placeholder="Full name" />
+      <input id="custPhone" type="text" required placeholder="Phone (03xx-xxxxxxx)" />
+      <input id="custAddress" type="text" required placeholder="City aur address" />
+      <p id="cartErr" class="muted" style="color:#b91c1c;margin:0 0 8px;"></p>
+      <button type="submit" class="btn-amber" style="width:100%;padding:10px;">Confirm COD Order</button>
+    </form>
+  </aside>
+
   <script>
-    const STORAGE_KEY = "circuitcart_base_v1";
+    const STORAGE_KEY = "circuitcart_clean_drawer_v1";
+
+    function makeImg(label, bg, accent) {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="130" viewBox="0 0 260 130">' +
+          '<rect width="260" height="130" rx="10" fill="' + bg + '"/>' +
+          '<rect x="70" y="25" width="120" height="80" rx="8" fill="#1c1917"/>' +
+          '<rect x="80" y="35" width="100" height="60" rx="5" fill="' + accent + '"/>' +
+          '<text x="130" y="70" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">' + label + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
 
     const PARTS = [
-      { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14 },
-      { id: "uno", name: "Arduino Uno R3 + USB", cat: "Microcontrollers", price: 1200, stock: 10 },
-      { id: "hcsr04", name: "HC-SR04 Ultrasonic", cat: "Sensors", price: 300, stock: 24 },
-      { id: "dht22", name: "DHT22 Temp & Humidity", cat: "Sensors", price: 650, stock: 12 },
-      { id: "soil", name: "Soil Moisture Sensor", cat: "Sensors", price: 110, stock: 18 },
-      { id: "oled", name: "0.96\" I2C OLED 128x64", cat: "Display & Relays", price: 380, stock: 15 },
-      { id: "relay1", name: "5V 1-Channel Relay", cat: "Display & Relays", price: 180, stock: 20 },
-      { id: "relay4", name: "5V 4-Channel Relay", cat: "Display & Relays", price: 490, stock: 8 },
-      { id: "sg90", name: "SG90 Micro Servo 9g", cat: "Actuators", price: 500, stock: 16 },
-      { id: "l298n", name: "L298N Motor Driver", cat: "Actuators", price: 380, stock: 11 }
+      { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14, img: makeImg("ESP32", "#fef3c7", "#b45309") },
+      { id: "uno", name: "Arduino Uno R3 + USB", cat: "Microcontrollers", price: 1200, stock: 10, img: makeImg("UNO R3", "#e0f2fe", "#0369a1") },
+      { id: "hcsr04", name: "HC-SR04 Ultrasonic", cat: "Sensors", price: 300, stock: 24, img: makeImg("SR04", "#dcfce7", "#15803d") },
+      { id: "dht22", name: "DHT22 Temp & Humidity", cat: "Sensors", price: 650, stock: 12, img: makeImg("DHT22", "#dcfce7", "#166534") },
+      { id: "soil", name: "Soil Moisture Sensor", cat: "Sensors", price: 110, stock: 18, img: makeImg("SOIL", "#ecfccb", "#3f6212") },
+      { id: "oled", name: "0.96\" I2C OLED 128x64", cat: "Display & Relays", price: 380, stock: 15, img: makeImg("OLED", "#f3e8ff", "#6b21a8") },
+      { id: "relay1", name: "5V 1-Channel Relay", cat: "Display & Relays", price: 180, stock: 20, img: makeImg("RELAY 1CH", "#fee2e2", "#b91c1c") },
+      { id: "relay4", name: "5V 4-Channel Relay", cat: "Display & Relays", price: 490, stock: 8, img: makeImg("RELAY 4CH", "#fee2e2", "#991b1b") },
+      { id: "sg90", name: "SG90 Micro Servo 9g", cat: "Actuators", price: 500, stock: 16, img: makeImg("SERVO", "#ffedd5", "#c2410c") },
+      { id: "l298n", name: "L298N Motor Driver", cat: "Actuators", price: 380, stock: 11, img: makeImg("L298N", "#ffedd5", "#9a3412") }
     ];
 
     const PROJECTS = [
@@ -143,123 +169,13 @@
       document.getElementById("tab-orders").classList.toggle("hidden", tab !== "orders");
     }
 
-    function scrollToCheckout() {
-      document.getElementById("checkoutSection").scrollIntoView({ behavior: "smooth" });
+    function openCart() {
+      document.getElementById("cartErr").textContent = "";
+      document.getElementById("cartDrawer").classList.remove("hidden");
     }
 
-    function addItemToCart(key, name, price, qty) {
-      const found = state.cart.find((c) => c.key === key);
-      if (found) found.qty += qty;
-      else state.cart.push({ key, name, price, qty });
-      saveState();
-      render();
+    function closeCart() {
+      document.getElementById("cartDrawer").classList.add("hidden");
     }
 
-    function addPart(id) {
-      const p = partById(id);
-      if (!p) return;
-      addItemToCart("part:" + p.id, p.name, p.price, 1);
-    }
-
-    function addKit(projId) {
-      const proj = PROJECTS.find((x) => x.id === projId);
-      if (!proj) return;
-      proj.bom.forEach(([id, qty]) => {
-        const p = partById(id);
-        if (p) addItemToCart("part:" + p.id, p.name, p.price, qty);
-      });
-    }
-
-    function addReady(projId) {
-      const proj = PROJECTS.find((x) => x.id === projId);
-      if (!proj) return;
-      const info = bomInfo(proj);
-      addItemToCart("ready:" + proj.id, proj.name + " (Ready)", info.readyCost, 1);
-    }
-
-    function render() {
-      document.getElementById("partsGrid").innerHTML = PARTS.map((p) =>
-        '<div class="card">' +
-          '<div class="muted">' + p.cat + ' · ' + p.stock + ' in stock</div>' +
-          '<div class="title">' + p.name + '</div>' +
-          '<div class="row-between" style="margin-top:8px;">' +
-            '<span class="price">Rs. ' + p.price + '</span>' +
-            '<button type="button" class="btn-dark" onclick="addPart(\'' + p.id + '\')">Add</button>' +
-          '</div>' +
-        '</div>'
-      ).join("");
-
-      document.getElementById("projectsGrid").innerHTML = PROJECTS.map((proj) => {
-        const info = bomInfo(proj);
-        return (
-          '<div class="card">' +
-            '<div class="title">' + proj.name + '</div>' +
-            '<div class="muted" style="margin:6px 0 12px;">' + info.labels.join(" · ") + '</div>' +
-            '<div class="row-between">' +
-              '<button type="button" class="btn-dark" onclick="addKit(\'' + proj.id + '\')">DIY Kit · Rs. ' + info.partsCost + '</button>' +
-              '<button type="button" class="btn-amber" onclick="addReady(\'' + proj.id + '\')">Ready-to-Use · Rs. ' + info.readyCost + '</button>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join("");
-
-      const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
-      const totalAmt = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-      document.getElementById("cartCount").textContent = String(totalQty);
-      document.getElementById("cartTotal").textContent = String(totalAmt);
-
-      document.getElementById("cartSummary").innerHTML = state.cart.length
-        ? state.cart.map((i) => i.qty + "x " + i.name + " (Rs. " + (i.price * i.qty) + ")").join(" · ") +
-          " — <b>Total: Rs. " + totalAmt + "</b>"
-        : "Cart khali hai. Upar se part ya ready project add karo.";
-
-      document.getElementById("orderCount").textContent = String(state.orders.length);
-      document.getElementById("ordersList").innerHTML = state.orders.length
-        ? state.orders.map((o) =>
-            '<div class="order-item row-between">' +
-              '<div>' +
-                '<div><b>' + o.code + '</b> · ' + o.name + ' (' + o.phone + ')</div>' +
-                '<div class="muted">' + o.address + '</div>' +
-                '<div class="muted">' + o.items.map((x) => x.qty + "x " + x.name).join(", ") + '</div>' +
-              '</div>' +
-              '<b>Rs. ' + o.total + '</b>' +
-            '</div>'
-          ).join("")
-        : "Abhi koi order place nahi hua.";
-    }
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => setTab(btn.dataset.tab));
-    });
-
-    document.getElementById("orderForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const msg = document.getElementById("statusMsg");
-      if (!state.cart.length) {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "Pehle kam az kam ek item cart mein add karo.";
-        return;
-      }
-
-      const totalAmt = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-      state.orders.unshift({
-        code: "CC-" + (101 + state.orders.length),
-        name: document.getElementById("custName").value.trim(),
-        phone: document.getElementById("custPhone").value.trim(),
-        address: document.getElementById("custAddress").value.trim(),
-        items: state.cart.map((i) => ({ ...i })),
-        total: totalAmt
-      });
-
-      state.cart = [];
-      saveState();
-      e.target.reset();
-      msg.style.color = "#15803d";
-      msg.textContent = "Order place ho gaya hai!";
-      render();
-    });
-
-    render();
-  </script>
-</body>
-</html>
+    function addItemToCart(key, name, price,
