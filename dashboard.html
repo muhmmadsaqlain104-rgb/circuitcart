@@ -3,95 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CircuitCart - Admin Dashboard</title>
+  <title>CircuitCart - Admin Portal</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { display: flex; min-height: 100vh; background-color: #0f172a; color: #f8fafc; }
-    
-    /* Sidebar */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: #0f172a; color: #f8fafc; min-height: 100vh; }
+
+    /* Login Screen */
+    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .login-box { background: #1e293b; padding: 36px; border-radius: 14px; border: 1px solid #334155; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .login-box h2 { color: #38bdf8; margin-bottom: 8px; font-size: 24px; }
+    .login-box p { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+    .login-box input { width: 100%; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; outline: none; }
+    .login-box input:focus { border-color: #38bdf8; }
+    .error-msg { color: #f87171; font-size: 13px; margin-bottom: 12px; display: none; }
+
+    /* Dashboard Layout */
+    .dashboard-wrapper { display: none; min-height: 100vh; }
     .sidebar { width: 250px; background-color: #1e293b; padding: 24px 16px; display: flex; flex-direction: column; border-right: 1px solid #334155; }
-    .logo { font-size: 22px; font-weight: 700; color: #38bdf8; margin-bottom: 32px; display: flex; align-items: center; gap: 8px; }
+    .logo { font-size: 22px; font-weight: 700; color: #38bdf8; margin-bottom: 32px; }
     .logo span { color: #f8fafc; }
-    .nav-item { padding: 12px 16px; border-radius: 8px; color: #94a3b8; text-decoration: none; margin-bottom: 8px; cursor: pointer; transition: 0.2s; display: block; font-weight: 500; }
+    .nav-item { padding: 12px 16px; border-radius: 8px; color: #94a3b8; text-decoration: none; margin-bottom: 8px; cursor: pointer; display: block; font-weight: 500; }
     .nav-item:hover, .nav-item.active { background-color: #0284c7; color: #ffffff; }
-    .back-store { margin-top: auto; background-color: #334155; color: #f8fafc; text-align: center; }
-    .back-store:hover { background-color: #475569; }
+    .logout-btn { margin-top: auto; background-color: #dc2626; color: white; text-align: center; }
+    .logout-btn:hover { background-color: #b91c1c; }
 
-    /* Main Content */
     .main { flex: 1; padding: 32px; overflow-y: auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
-    .header h1 { font-size: 26px; font-weight: 600; }
-    .btn { background-color: #0284c7; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .btn { background-color: #0284c7; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     .btn:hover { background-color: #0369a1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
 
-    /* Stats Cards */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
     .card { background-color: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
     .card-title { color: #94a3b8; font-size: 14px; margin-bottom: 8px; }
     .card-value { font-size: 28px; font-weight: 700; color: #38bdf8; }
 
-    /* Form & Table Section */
+    /* Tables & Forms */
     .section { background-color: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 24px; }
-    .section h2 { font-size: 18px; margin-bottom: 16px; color: #e2e8f0; }
+    .section h2 { font-size: 18px; margin-bottom: 16px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     input, select { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background-color: #0f172a; color: #f8fafc; outline: none; }
-    input:focus { border-color: #38bdf8; }
 
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #334155; }
-    th { color: #94a3b8; font-weight: 600; font-size: 14px; }
+    th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #334155; font-size: 14px; }
+    th { color: #94a3b8; font-weight: 600; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .in-stock { background-color: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .low-stock { background-color: rgba(234, 179, 8, 0.2); color: #facc15; }
-    .del-btn { background-color: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
-    .del-btn:hover { background-color: #dc2626; }
+    .pending { background-color: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .delivered { background-color: rgba(34, 197, 94, 0.2); color: #4ade80; }
 
     @media (max-width: 768px) {
-      body { flex-direction: column; }
+      .dashboard-wrapper { flex-direction: column; }
       .sidebar { width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Sidebar -->
-  <div class="sidebar">
-    <div class="logo">⚡ Circuit<span>Cart</span></div>
-    <a class="nav-item active" onclick="showTab('overview', this)">Dashboard Overview</a>
-    <a class="nav-item" onclick="showTab('inventory', this)">Manage Inventory</a>
-    <a class="nav-item" onclick="showTab('orders', this)">Recent Orders</a>
-    <a href="index.html" class="nav-item back-store">← Back to Store</a>
+  <!-- 1. ADMIN LOGIN SCREEN -->
+  <div class="login-wrapper" id="loginScreen">
+    <div class="login-box">
+      <h2>⚡ CircuitCart Admin</h2>
+      <p>Sign in to check customer orders & inventory</p>
+      <div class="error-msg" id="loginError">Invalid username or password!</div>
+      <input type="text" id="adminUser" placeholder="Username (admin)" />
+      <input type="password" id="adminPass" placeholder="Password (circuit123)" />
+      <button class="btn" style="width: 100%;" onclick="handleLogin()">Login to Dashboard</button>
+      <div style="margin-top: 16px;">
+        <a href="index.html" style="color: #94a3b8; font-size: 13px; text-decoration: none;">← Back to Store</a>
+      </div>
+    </div>
   </div>
 
-  <!-- Main Content -->
-  <div class="main">
-    <div class="header">
-      <h1>Store Admin Dashboard</h1>
-      <span style="color: #94a3b8; font-size: 14px;">Electronics & Microcontroller Inventory</span>
+  <!-- 2. MAIN ADMIN DASHBOARD -->
+  <div class="dashboard-wrapper" id="dashboardScreen">
+    <div class="sidebar">
+      <div class="logo">⚡ Circuit<span>Cart</span></div>
+      <a class="nav-item active" onclick="showTab('orders', this)">Customer Orders</a>
+      <a class="nav-item" onclick="showTab('inventory', this)">Manage Products</a>
+      <a href="index.html" class="nav-item">View Live Store</a>
+      <a class="nav-item logout-btn" onclick="handleLogout()">Logout</a>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="stats-grid">
-      <div class="card">
-        <div class="card-title">Total Revenue (PKR)</div>
-        <div class="card-value">Rs. 148,500</div>
+    <div class="main">
+      <div class="header">
+        <h1>Admin Control Panel</h1>
+        <button class="btn" onclick="simulateTestOrder()">+ Simulate Test Order</button>
       </div>
-      <div class="card">
-        <div class="card-title">Total Orders</div>
-        <div class="card-value">64</div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="card">
+          <div class="card-title">Total Orders Received</div>
+          <div class="card-value" id="statTotalOrders">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pending Orders</div>
+          <div class="card-value" style="color: #facc15;" id="statPendingOrders">0</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total Sales (PKR)</div>
+          <div class="card-value" id="statRevenue">Rs. 0</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="card-title">Active Products</div>
-        <div class="card-value" id="totalProductsCount">5</div>
+
+      <!-- ORDERS SECTION -->
+      <div class="section" id="ordersSection">
+        <h2>
+          <span>Incoming Customer Orders</span>
+          <button class="btn-sm" style="background:#334155; color:#fff;" onclick="loadOrders()">↻ Refresh Orders</button>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer Name & Phone</th>
+              <th>Items Ordered</th>
+              <th>Total Bill</th>
+              <th>Date/Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
       </div>
-      <div class="card">
-        <div class="card-title">Low Stock Alerts</div>
-        <div class="card-value" style="color: #facc15;" id="lowStockCount">1</div>
+
+      <!-- INVENTORY SECTION -->
+      <div class="section" id="inventorySection" style="display: none;">
+        <h2>Add New Product</h2>
+        <div class="form-grid">
+          <input type="text" id="prodName" placeholder="Component Name (e.g. Arduino Nano)" />
+          <input type="number" id="prodPrice" placeholder="Price (PKR)" />
+          <input type="number" id="prodStock" placeholder="Stock Qty" />
+        </div>
+        <button class="btn" onclick="addProduct()">+ Save Product</button>
+
+        <h2 style="margin-top: 24px;">Store Products</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
       </div>
     </div>
+  </div>
 
-    <!-- Add Product Section -->
-    <div class="section" id="inventorySection">
-      <h2>Add New Component / Product</h2>
-      <div class="form-grid">
-        <input type="text" id="prodName"
+  <script>
+    // --- LOGIN LOGIC ---
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "circuit123";
+
+    function checkAuth() {
+      if (sessionStorage.getItem("cc_admin_logged_in") === "true") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboardScreen").style.display = "flex";
+        loadOrders();
+        loadProducts();
+      }
+    }
+
+    function handleLogin() {
+      const u = document.getElementById("adminUser").value.trim();
+      const p = document.getElementById("adminPass").value.trim();
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        sessionStorage.setItem("cc_admin_logged_in", "true");
+        document.getElementById("loginError").style.display = "none";
+        checkAuth();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("cc_admin_logged_in");
+      location.reload();
+    }
+
+    // --- ORDERS LOGIC (Reads orders placed from index.html) ---
+    function loadOrders() {
+      let orders = JSON.parse(localStorage.getItem("circuitcart_orders")) || [];
+      const tbody = document.getElementById("ordersTableBody");
+      tbody.innerHTML = "";
+
+      let pendingCount = 0;
+      let totalRevenue = 0;
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#94a3b8;">No orders placed yet. Click "+ Simulate Test Order" or place an order from store.</td></tr>`;
+      }
+
+      orders.forEach((order, index) => {
+        if (order.status === "Pending") pendingCount++;
+        totalRevenue += Number(order.total) || 0;
+
+        const badgeClass = order.status === "Delivered" ? "delivered" : "pending";
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${order.id}</strong></td>
+            <td>${order.customer}<br><small style="color:#94a3b8;">${order.phone || ''}</small></td>
+            <td>${order.items}</td>
+            <td>Rs. ${order.total}</td>
+            <td><small>${order.date}</small></td>
+            <td><span class="badge ${badgeClass}">${order.status}</span></td>
+            <td>
+              ${order.status === "Pending"
+                ? `<button class="btn-sm" style="background:#16a34a; color:#fff;" onclick="markDelivered(${index})">Mark Delivered</button>`
+                : `<span style="color:#4ade80; font-size:12px;">✓ Completed</span>`}
+            </td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("statTotalOrders").innerText = orders.length;
+      document.getElementById("statPendingOrders").innerText = pendingCount;
+      document.getElementById("statRevenue").innerText = "Rs. " + totalRevenue.toLocaleString();
+    }
+
+    function markDelivered(index) {
+      let orders = JSON.parse(localStorage.getItem("circuitcart_orders")) || [];
+      orders[index].status = "Delivered";
+      localStorage.setItem("circuitcart_orders", JSON.stringify(orders));
+      loadOrders();
+    }
+
+    function simulateTestOrder() {
+      let orders = JSON.parse(localStorage.getItem("circuitcart_orders")) || [];
+      orders.unshift({
+        id: "#CC-" + Math.floor(1000 + Math.random() * 9000),
+        customer: "Saqlain Test Customer",
+        phone: "0300-1234567",
+        items: "Arduino Uno R3 (x1), Jumper Wires (x2)",
+        total: 1950,
+        date: new Date().toLocaleString(),
+        status: "Pending"
+      });
+      localStorage.setItem("circuitcart_orders", JSON.stringify(orders));
+      loadOrders();
+    }
+
+    // --- INVENTORY LOGIC ---
+    function loadProducts() {
+      let products = JSON.parse(localStorage.getItem("circuitcart_products")) || [
+        { name: "Arduino Uno R3", price: 1650, stock: 20 },
+        { name: "ESP32 WiFi Module", price: 1450, stock: 12 }
+      ];
+      const tbody = document.getElementById("productTableBody");
+      tbody.innerHTML = "";
+      products.forEach((p, idx) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.name}</td>
+            <td>Rs. ${p.price}</td>
+            <td>${p.stock}</td>
+            <td><button class="btn-sm" style="background:#dc2626; color:#fff;" onclick="deleteProd(${idx})">Delete</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    function addProduct() {
+      const name = document.getElementById("prodName").value.trim();
+      const price = document.getElementById("prodPrice").value;
+      const stock = document.getElementById("prodStock").value;
+      if (!name || !price || !stock) return;
+      let products = JSON.parse(localStorage.getItem("circuitcart_products")) || [];
+      products.unshift({ name, price, stock });
+      localStorage.setItem("circuitcart_products", JSON.stringify(products));
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodStock").value = "";
+      loadProducts();
+    }
+
+    function deleteProd(idx) {
+      let products = JSON.parse(localStorage.getItem("circuitcart_products")) || [];
+      products.splice(idx, 1);
+      localStorage.setItem("circuitcart_products", JSON.stringify(products));
+      loadProducts();
+    }
+
+    function showTab(tab, el) {
+      document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("ordersSection").style.display = tab === "orders" ? "block" : "none";
+      document.getElementById("inventorySection").style.display = tab === "inventory" ? "block" : "none";
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
