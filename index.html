@@ -1,181 +1,684 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur" dir="ltr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CircuitCart — Electronics Parts & Ready Projects</title>
-  <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f5f5f4; color: #1c1917; }
-    header { background: #ffffff; border-bottom: 1px solid #e7e5e4; padding: 12px 16px; position: sticky; top: 0; z-index: 20; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .brand { font-size: 18px; font-weight: 700; }
-    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button { cursor: pointer; border: 1px solid #d6d3d1; background: #ffffff; color: #1c1917; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
-    button.active { background: #1c1917; color: #ffffff; border-color: #1c1917; font-weight: 600; }
-    .btn-dark { background: #1c1917; color: #ffffff; border-color: #1c1917; font-weight: 600; }
-    .btn-amber { background: #b45309; color: #ffffff; border-color: #b45309; font-weight: 600; }
-    .hero { background: #1c1917; color: #ffffff; border-radius: 12px; padding: 16px; margin-top: 16px; }
-    .hero h1 { margin: 0 0 6px; font-size: 20px; }
-    .hero p { margin: 0; font-size: 13px; color: #d6d3d1; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
-    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 14px; }
-    .pic-box { height: 115px; border-radius: 10px; background: #fafaf9; border: 1px solid #e7e5e4; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; overflow: hidden; }
-    .pic-box img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
-    .title { font-weight: 700; font-size: 15px; margin: 4px 0; }
-    .muted { color: #78716c; font-size: 12px; }
-    .price { font-weight: 700; font-size: 15px; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .section-box { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 16px; margin-top: 16px; }
-    input { width: 100%; padding: 9px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
-    .order-item { border-bottom: 1px solid #f5f5f4; padding: 10px 0; }
-    .cart-item { border-bottom: 1px solid #f5f5f4; padding: 8px 0; }
-    .hidden { display: none; }
-    .cart-drawer { position: fixed; top: 0; right: 0; width: 100%; max-width: 380px; height: 100vh; background: #ffffff; border-left: 1px solid #d6d3d1; padding: 16px; z-index: 40; overflow-y: auto; box-shadow: -6px 0 20px rgba(0,0,0,0.14); }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CircuitCart - Electronics & Robotics Store</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --success: #16a34a;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* Header / Navbar */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #38bdf8;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .cart-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .cart-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .cart-count {
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.85rem;
+        }
+
+        /* Filter Tabs */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 2rem 5% 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.2rem;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Product Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 5% 4rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background-color: #e2e8f0;
+        }
+
+        .product-info {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 8px;
+            border-radius: 4px;
+            align-self: flex-start;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .product-desc {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 0.8rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .price {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.55rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .add-btn:hover {
+            background-color: var(--accent);
+        }
+
+        /* Cart Sidebar / Drawer */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 200;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            background: white;
+            z-index: 300;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-drawer.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 1.2rem;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-body {
+            padding: 1.2rem;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .cart-item-details h4 {
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .cart-item-details span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            background: #e2e8f0;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Checkout Form inside Cart */
+        .checkout-section {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .checkout-section h3 {
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 0.8rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .cart-footer {
+            padding: 1.2rem;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .confirm-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <div class="wrap top-bar">
-      <div class="brand">CircuitCart</div>
-      <div class="nav-group">
-        <button type="button" data-tab="parts" class="tab-btn active">Parts</button>
-        <button type="button" data-tab="projects" class="tab-btn">Ready Projects</button>
-        <button type="button" data-tab="orders" class="tab-btn">Orders (<span id="orderCount">0</span>)</button>
-        <button type="button" class="btn-amber" onclick="openCart()">
-          Cart (<span id="cartCount">0</span>) · Rs. <span id="cartTotal">0</span>
+
+    <!-- Navbar -->
+    <header>
+        <div class="logo">Circuit<span>Cart</span></div>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 Cart <span class="cart-count" id="cartCount">0</span>
         </button>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap" style="padding-bottom:36px;">
-    <div class="hero">
-      <h1>CircuitCart — Electronics parts + ready-to-use builds</h1>
-      <p>Har ready project unhi components se juda hai jo store mein maujood hain—DIY kit lo ya ready-to-use build.</p>
-    </div>
-
-    <div id="topBanner" class="hidden" style="margin-top:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:10px 14px;border-radius:10px;font-size:13px;"></div>
-
-    <section id="tab-parts">
-      <div id="partsGrid" class="grid-3"></div>
-    </section>
-
-    <section id="tab-projects" class="hidden">
-      <div id="projectsGrid" class="grid-2"></div>
-    </section>
-
-    <section id="tab-orders" class="hidden">
-      <div class="section-box">
-        <h2 style="margin:0 0 10px;">Placed Orders</h2>
-        <div id="ordersList" class="muted">Abhi koi order place nahi hua.</div>
-      </div>
-    </section>
-  </main>
-
-  <aside id="cartDrawer" class="cart-drawer hidden">
-    <div class="row-between" style="border-bottom:1px solid #e7e5e4;padding-bottom:10px;margin-bottom:12px;">
-      <strong style="font-size:16px;">Your Cart & Checkout</strong>
-      <button type="button" onclick="closeCart()">Close</button>
+    <!-- Category Filters -->
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterProducts('all', this)">All Items</button>
+        <button class="filter-btn" onclick="filterProducts('Components', this)">Components & Sensors</button>
+        <button class="filter-btn" onclick="filterProducts('Ready Projects', this)">Ready-to-Use Projects</button>
     </div>
 
-    <div id="cartItemsList" style="margin-bottom:14px;"></div>
+    <!-- Main Product Grid -->
+    <div class="container">
+        <div class="product-grid" id="productGrid"></div>
+    </div>
 
-    <form id="orderForm" style="border-top:1px solid #e7e5e4;padding-top:12px;">
-      <div class="row-between" style="margin-bottom:10px;font-weight:700;">
-        <span>Total Amount</span>
-        <span id="drawerTotal">Rs. 0</span>
-      </div>
-      <input id="custName" type="text" required placeholder="Full name" />
-      <input id="custPhone" type="text" required placeholder="Phone (03xx-xxxxxxx)" />
-      <input id="custAddress" type="text" required placeholder="City aur address" />
-      <p id="cartErr" class="muted" style="color:#b91c1c;margin:0 0 8px;"></p>
-      <button type="submit" class="btn-amber" style="width:100%;padding:10px;">Confirm COD Order</button>
-    </form>
-  </aside>
+    <!-- Overlay & Cart Drawer -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Your Cart & Checkout</h3>
+            <button class="close-btn" onclick="toggleCart()">&times;</button>
+        </div>
 
-  <script>
-    const STORAGE_KEY = "circuitcart_clean_drawer_v1";
+        <div class="cart-body">
+            <div id="cartItemsList">
+                <p style="text-align:center; color:#64748b; margin-top:2rem;">Your cart is empty.</p>
+            </div>
 
-    function makeImg(label, bg, accent) {
-      const svg =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="130" viewBox="0 0 260 130">' +
-          '<rect width="260" height="130" rx="10" fill="' + bg + '"/>' +
-          '<rect x="70" y="25" width="120" height="80" rx="8" fill="#1c1917"/>' +
-          '<rect x="80" y="35" width="100" height="60" rx="5" fill="' + accent + '"/>' +
-          '<text x="130" y="70" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">' + label + '</text>' +
-        '</svg>';
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
+            <!-- Order Confirmation Form (Hidden until items exist in cart) -->
+            <div class="checkout-section" id="checkoutForm" style="display: none;">
+                <h3>Delivery Details</h3>
+                <div class="form-group">
+                    <input type="text" id="custName" placeholder="Full Name (مکمل نام)" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="custPhone" placeholder="Phone Number (فون نمبر)" required>
+                </div>
+                <div class="form-group">
+                    <textarea id="custAddress" rows="2" placeholder="Complete Delivery Address (مکمل پتہ)" required></textarea>
+                </div>
+            </div>
+        </div>
 
-    const PARTS = [
-      { id: "esp32", name: "WROOM ESP32 DevKit", cat: "Microcontrollers", price: 1075, stock: 14, img: makeImg("ESP32", "#fef3c7", "#b45309") },
-      { id: "uno", name: "Arduino Uno R3 + USB", cat: "Microcontrollers", price: 1200, stock: 10, img: makeImg("UNO R3", "#e0f2fe", "#0369a1") },
-      { id: "hcsr04", name: "HC-SR04 Ultrasonic", cat: "Sensors", price: 300, stock: 24, img: makeImg("SR04", "#dcfce7", "#15803d") },
-      { id: "dht22", name: "DHT22 Temp & Humidity", cat: "Sensors", price: 650, stock: 12, img: makeImg("DHT22", "#dcfce7", "#166534") },
-      { id: "soil", name: "Soil Moisture Sensor", cat: "Sensors", price: 110, stock: 18, img: makeImg("SOIL", "#ecfccb", "#3f6212") },
-      { id: "oled", name: "0.96\" I2C OLED 128x64", cat: "Display & Relays", price: 380, stock: 15, img: makeImg("OLED", "#f3e8ff", "#6b21a8") },
-      { id: "relay1", name: "5V 1-Channel Relay", cat: "Display & Relays", price: 180, stock: 20, img: makeImg("RELAY 1CH", "#fee2e2", "#b91c1c") },
-      { id: "relay4", name: "5V 4-Channel Relay", cat: "Display & Relays", price: 490, stock: 8, img: makeImg("RELAY 4CH", "#fee2e2", "#991b1b") },
-      { id: "sg90", name: "SG90 Micro Servo 9g", cat: "Actuators", price: 500, stock: 16, img: makeImg("SERVO", "#ffedd5", "#c2410c") },
-      { id: "l298n", name: "L298N Motor Driver", cat: "Actuators", price: 380, stock: 11, img: makeImg("L298N", "#ffedd5", "#9a3412") }
-    ];
+        <div class="cart-footer" id="cartFooter" style="display: none;">
+            <div class="total-row">
+                <span>Total Amount:</span>
+                <span>Rs. <span id="cartTotal">0</span></span>
+            </div>
+            <button class="confirm-btn" onclick="confirmOrder()">Confirm Order</button>
+        </div>
+    </div>
 
-    const PROJECTS = [
-      { id: "p1", name: "OLED Climate & Relay Controller", fee: 900, bom: [["esp32", 1], ["dht22", 1], ["oled", 1], ["relay1", 1]] },
-      { id: "p2", name: "Auto Soil Moisture Switcher", fee: 800, bom: [["uno", 1], ["soil", 1], ["relay1", 1], ["oled", 1]] },
-      { id: "p3", name: "Ultrasonic Smart Gate", fee: 1100, bom: [["uno", 1], ["hcsr04", 1], ["sg90", 1], ["oled", 1]] },
-      { id: "p4", name: "4-Channel Wi-Fi Switchboard", fee: 1200, bom: [["esp32", 1], ["relay4", 1], ["dht22", 1], ["oled", 1]] }
-    ];
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Item added to cart!</div>
 
-    let state = loadState();
+    <script>
+        // Product Database (آپ یہاں اپنی مرضی کی تصاویر کے لنکس اور قیمتیں تبدیل کر سکتے ہیں)
+        const products = [
+            {
+                id: 1,
+                name: "Arduino Uno R3 (ATmega328P)",
+                category: "Components",
+                price: 1650,
+                desc: "Microcontroller board with USB cable for DIY electronics and robotics.",
+                img: "https://images.unsplash.com/photo-1553406830-ef2513450d76?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 2,
+                name: "PID Line Follower Robot Car (Ready-to-Use)",
+                category: "Ready Projects",
+                price: 6500,
+                desc: "High-speed pre-calibrated PID line follower with IR sensor array & N20 motors.",
+                img: "https://images.unsplash.com/photo-1561144257-e32e8efc6c4f?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 3,
+                name: "Soil Moisture Sensor Module",
+                category: "Components",
+                price: 250,
+                desc: "Analog & Digital output soil humidity detection sensor for smart agriculture.",
+                img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 4,
+                name: "Smart Auto Plant Watering System",
+                category: "Ready Projects",
+                price: 3800,
+                desc: "Complete working project with Arduino, relay, water pump, and moisture sensor.",
+                img: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 5,
+                name: "ESP32 WiFi + Bluetooth Dev Board",
+                category: "Components",
+                price: 1450,
+                desc: "Dual-core IoT development board with built-in Wi-Fi and Bluetooth.",
+                img: "https://images.unsplash.com/photo-1608564697071-ddf911d81370?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 6,
+                name: "Obstacle Avoiding Robot Car",
+                category: "Ready Projects",
+                price: 4200,
+                desc: "Ready-to-sell autonomous 4WD robot with Ultrasonic sensor and servo motor.",
+                img: "https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 7,
+                name: "Ultrasonic Distance Sensor (HC-SR04)",
+                category: "Components",
+                price: 300,
+                desc: "Accurate distance measuring module from 2cm to 400cm.",
+                img: "https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 8,
+                name: "Home Automation 4-Channel IoT Kit",
+                category: "Ready Projects",
+                price: 4800,
+                desc: "Control 4 AC appliances via mobile app using ESP32 and 4-channel relay.",
+                img: "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 9,
+                name: "L298N Dual H-Bridge Motor Driver",
+                category: "Components",
+                price: 450,
+                desc: "High-power motor driver module for controlling DC and stepper motors.",
+                img: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 10,
+                name: "RFID Smart Door Lock System",
+                category: "Ready Projects",
+                price: 4500,
+                desc: "Complete security project with RFID reader, keycards, LCD, and solenoid lock.",
+                img: "https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 11,
+                name: "Soldering Iron & Tool Kit (60W)",
+                category: "Components",
+                price: 1800,
+                desc: "Adjustable temperature soldering iron with solder wire, pump, and stand.",
+                img: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 12,
+                name: "Solar Tracking Dual-Axis Project",
+                category: "Ready Projects",
+                price: 5500,
+                desc: "Working solar panel sun tracker using LDR sensors and dual servo motors.",
+                img: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=500&q=80"
+            }
+        ];
 
-    function loadState() {
-      try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (data && Array.isArray(data.cart) && Array.isArray(data.orders)) return data;
-      } catch (e) {}
-      return { cart: [], orders: [] };
-    }
+        let cart = [];
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
+        // Render Products on Page
+        function displayProducts(filter = 'all') {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
 
-    function partById(id) {
-      return PARTS.find((p) => p.id === id);
-    }
+            const filtered = filter === 'all' 
+                ? products 
+                : products.filter(p => p.category === filter);
 
-    function bomInfo(proj) {
-      let partsCost = 0;
-      const labels = proj.bom.map(([id, qty]) => {
-        const p = partById(id);
-        partsCost += (p ? p.price : 0) * qty;
-        return qty + "x " + (p ? p.name : id);
-      });
-      return { partsCost, readyCost: partsCost + proj.fee, labels };
-    }
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.img}" alt="${product.name}" class="product-img">
+                    <div class="product-info">
+                        <span class="badge">${product.category}</span>
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-desc">${product.desc}</p>
+                        <div class="product-footer">
+                            <span class="price">Rs. ${product.price.toLocaleString()}</span>
+                            <button class="add-btn" onclick="addToCart(${product.id})">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
 
-    function setTab(tab) {
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      document.getElementById("tab-parts").classList.toggle("hidden", tab !== "parts");
-      document.getElementById("tab-projects").classList.toggle("hidden", tab !== "projects");
-      document.getElementById("tab-orders").classList.toggle("hidden", tab !== "orders");
-    }
+        // Filter Buttons Logic
+        function filterProducts(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            displayProducts(category);
+        }
 
-    function openCart() {
-      document.getElementById("cartErr").textContent = "";
-      document.getElementById("cartDrawer").classList.remove("hidden");
-    }
+        // Add to Cart Function
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            const existing = cart.find(c => c.id === id);
 
-    function closeCart() {
-      document.getElementById("cartDrawer").classList.add("hidden");
-    }
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
 
-    function addItemToCart(key, name, price,
+            updateCartUI();
+            showToast(`${item.name} added to cart!`);
+        }
+
+        // Change Quantity in Cart
+        function changeQty(id, delta) {
+            const index = cart.findIndex(c => c.id === id);
+            if (index > -1) {
+                cart[index].qty += delta;
+                if (cart[index].qty <= 0) {
+                    cart.splice(index, 1);
+                }
+            }
+            updateCartUI();
+        }
+
+        // Update Cart UI
+        function updateCartUI() {
+            const cartCount = document.getElementById('cartCount');
+            const cartList = document.getElementById('cartItemsList');
+            const cartTotal = document.getElementById('cartTotal');
+            const checkoutForm = document.getElementById('checkoutForm');
+            const cartFooter = document.getElementById('cartFooter');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            cartCount.innerText = totalItems;
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<p style="text-align:center; color:#64748b; margin-top:2rem;">Your cart is empty.</p>';
+                checkoutForm.style.display = 'none';
+                cartFooter.style.display = 'none';
+                return;
+            }
+
+            checkoutForm.style.display = 'block';
+            cartFooter.style.display = 'block';
+
+            let totalAmount = 0;
+            cartList.innerHTML = '';
+
+            cart.forEach(item => {
+                totalAmount += item.price * item.qty;
+                cartList.innerHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <h4>${item.name}</h4>
+                            <span>Rs. ${item.price.toLocaleString()} x ${item.qty}</span>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            cartTotal.innerText = totalAmount.toLocaleString();
+        }
+
+        // Toggle Cart Sidebar
+        function toggleCart() {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('overlay');
+            drawer.classList.toggle('open');
+            overlay.style.display = drawer.classList.contains('open') ? 'block' : 'none';
+        }
+
+        // Confirm Order inside Cart
+        function confirmOrder() {
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+
+            if (!name || !phone || !address) {
+                alert("Please fill in your Name, Phone Number, and Delivery Address to confirm the order.");
+                return;
+            }
+
+            const total = document.getElementById('cartTotal').innerText;
+            const orderSummary = cart.map(i => `${i.name} (x${i.qty})`).join('\n');
+
+            alert(`✅ Order Confirmed!\n\nThank you, ${name}!\nYour order from CircuitCart has been placed.\n\nItems:\n${orderSummary}\n\nTotal Bill: Rs. ${total}\nDelivery Address: ${address}`);
+
+            // Reset Cart & Form
+            cart = [];
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            document.getElementById('custAddress').value = '';
+            updateCartUI();
+            toggleCart();
+        }
+
+        // Toast Notification
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2200);
+        }
+
+        // Initialize Page
+        displayProducts();
+    </script>
+</body>
+</html>
